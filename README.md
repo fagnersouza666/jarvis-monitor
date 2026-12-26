@@ -11,11 +11,8 @@ painéis e métricas reais da máquina. O coletor em **Rust** e a interface
 Abre em janela própria pelo menu de aplicativos. Não precisa iniciar Python,
 servidor HTTP ou navegador. O aplicativo é **somente leitura** e não abre porta TCP.
 
-**Plataforma principal:** Ubuntu 24.04 LTS, arquitetura amd64.
-**Validação realizada:** Pop!_OS 24.04 LTS, uma distribuição baseada no Ubuntu.
-A execução diretamente no Ubuntu ainda não foi validada. Outras distribuições,
-Windows e macOS também não foram validados. Este repositório publica o código-fonte;
-não há release ou download de binário publicado nesta etapa.
+**Base do pacote:** Ubuntu 26.04 LTS, arquitetura amd64.
+Este repositório disponibiliza o código-fonte para compilar o pacote localmente.
 
 ## Dois painéis
 
@@ -64,7 +61,7 @@ ficar antiga ou o IPC falhar, a janela identifica os valores como antigos.
 Depois de [compilar o projeto](#compilar), o pacote fica em:
 
 ```text
-release/jarvis-monitor_1.0.0_amd64.deb
+release/jarvis-monitor_1.0.1_amd64.deb
 release/SHA256SUMS
 ```
 
@@ -81,14 +78,17 @@ bash scripts/install-user.sh
 ```
 
 O script extrai o mesmo `.deb`, instala o executável em
-`~/.local/lib/jarvis-monitor/1.0.0/`, cria `~/.local/bin/jarvis-monitor` e registra
+`~/.local/lib/jarvis-monitor/1.0.1/`, cria `~/.local/bin/jarvis-monitor` e registra
 o atalho **JARVIS Monitor** no menu. Ele interrompe se um destino já existir,
 para preservar a instalação anterior. Não instala bibliotecas do sistema.
+Para atualizar da versão 1.0.0 instalada por usuário, siga a seção
+[Desinstalar](#desinstalar) usando `~/.local/lib/jarvis-monitor/1.0.0/`
+como diretório da versão anterior. Em seguida, execute o instalador da 1.0.1.
 
 **Pelo gerenciador de pacotes, para o sistema:**
 
 ```bash
-sudo apt install ./release/jarvis-monitor_1.0.0_amd64.deb
+sudo apt install ./release/jarvis-monitor_1.0.1_amd64.deb
 ```
 
 Essa modalidade pede autenticação de administrador e resolve as dependências
@@ -116,7 +116,7 @@ Na modalidade de sistema, use `sudo apt remove jarvis-monitor`.
 Na modalidade por usuário, feche a janela e remova apenas os arquivos abaixo:
 
 ```text
-~/.local/lib/jarvis-monitor/1.0.0/
+~/.local/lib/jarvis-monitor/1.0.1/
 ~/.local/bin/jarvis-monitor
 ~/.local/share/applications/local.jarvis.Monitor.desktop
 ~/.local/share/icons/hicolor/128x128/apps/local.jarvis.monitor.png
@@ -197,17 +197,14 @@ comando IPC para executar shell, escrever arquivos ou controlar processos.
 
 ## Requisitos
 
-**Para executar o pacote:** Ubuntu 24.04 LTS amd64 é a plataforma principal,
-com GTK3 e WebKitGTK 4.1. A validação disponível foi feita no Pop!_OS, conforme
-descrito acima. `nvidia-smi` e systemd são opcionais para suas respectivas
+**Para executar o pacote:** Ubuntu 26.04 LTS amd64, com GTK3 e WebKitGTK 4.1
+fornecidos pelos repositórios da distribuição. `nvidia-smi` e systemd são opcionais para suas respectivas
 leituras; não são instalados nem configurados automaticamente. O pacote não é
 um executável estaticamente autossuficiente. Rust, Node e Python não são
 necessários para abrir o aplicativo instalado.
 
-**Para compilar para Ubuntu 24.04:** Rust/Cargo, Node/npm e as bibliotecas de
-desenvolvimento do Tauri. O build inicial foi realizado no Pop!_OS 24.04,
-com Rust 1.99.1 e Node 26; não foi estabelecida uma versão mínima de toolchain
-compatível.
+**Para compilar:** use Ubuntu 26.04 LTS amd64, Rust/Cargo 1.101.0, Node.js
+26.15.1 LTS e npm 12.2.3.
 
 Após revisar as alterações propostas pelo apt, as dependências de build podem
 ser instaladas pelos repositórios oficiais:
@@ -215,8 +212,14 @@ ser instaladas pelos repositórios oficiais:
 ```bash
 sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev \
   libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev \
-  patchelf desktop-file-utils
+  patchelf desktop-file-utils libatomic1
 ```
+
+Com as bibliotecas instaladas, configure as ferramentas de build. O `rustup`
+lê a configuração em `rust-toolchain.toml`, que inclui Clippy e rustfmt.
+Com o `nvm`, execute `nvm install` e `nvm use` na raiz para carregar a versão
+de `.nvmrc`. Em seguida, execute `npm install --global npm@12.2.3` com essa
+instalação do Node ativa.
 
 Consulte os [pré-requisitos oficiais do Tauri](https://v2.tauri.app/start/prerequisites/)
 para os detalhes atualizados. Instalar o app não exige instalar todo o ambiente de build.
@@ -233,7 +236,8 @@ bash scripts/build-release.sh
 O script limita a compilação a dois jobs por padrão; ajuste `CARGO_BUILD_JOBS`
 se desejar. O executável fica em `target/release/jarvis-monitor`; o `.deb` e
 checksum são normalizados em `release/`. Os lockfiles npm e Cargo são mantidos
-no repositório. Na primeira compilação, o Cargo precisa baixar suas dependências.
+no repositório. A compilação do aplicativo exige o lockfile Cargo com `--locked`.
+Na primeira compilação, o Cargo precisa baixar suas dependências.
 Depois de preencher os caches, é possível usar `CARGO_NET_OFFLINE=true`.
 
 ```bash
@@ -248,11 +252,15 @@ npm run build:ui
 
 ```bash
 npm run check:ui
+npm run build:ui
 cargo test --locked --manifest-path telemetry/Cargo.toml
+cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo clippy --locked --manifest-path telemetry/Cargo.toml --all-targets -- -D warnings
+cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo fmt --manifest-path telemetry/Cargo.toml -- --check
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 for script in scripts/*.sh; do bash -n "$script"; done
+bash scripts/test-package.sh
 ```
 
 Os 15 testes Rust cobrem delta e reset dos contadores de CPU, RAM/swap
@@ -261,10 +269,9 @@ processos mínimos, discos locais, sensores, ausência de subsistemas, prazos e
 limites de subprocessos. Há fixtures sintéticas nos testes; elas não alimentam
 a aplicação em execução.
 
-A versão inicial também foi verificada em janela Tauri release no Pop!_OS,
-com atualização de métricas reais, navegação e redução de movimento. Dados
-ausentes e falha de IPC foram exercitados no frontend em uma sessão de QA
-isolada. Logs e capturas reais dessa máquina não integram este repositório.
+Para validar a janela Tauri, confira a atualização das amostras, os dois
+painéis e o controle de redução de movimento. Use dados sintéticos para testar
+sensores indisponíveis, falha de IPC e recuperação da coleta.
 
 Para uma leitura manual de desenvolvimento, `--snapshot` ou o exemplo abaixo
 imprime uma amostra real no terminal. Revise e sanitize a saída antes de anexá-la

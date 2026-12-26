@@ -2,8 +2,8 @@
 # Install only this application for the current user. No root, daemon or autostart.
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-deb_file="${1:-$project_dir/release/jarvis-monitor_1.0.0_amd64.deb}"
-app_dir="$HOME/.local/lib/jarvis-monitor/1.0.0"
+deb_file="${1:-$project_dir/release/jarvis-monitor_1.0.1_amd64.deb}"
+app_dir="$HOME/.local/lib/jarvis-monitor/1.0.1"
 entry_file="$HOME/.local/share/applications/local.jarvis.Monitor.desktop"
 icon_file="$HOME/.local/share/icons/hicolor/128x128/apps/local.jarvis.monitor.png"
 link_file="$HOME/.local/bin/jarvis-monitor"
