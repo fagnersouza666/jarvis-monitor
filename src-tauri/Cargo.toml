@@ -3,6 +3,7 @@ name = "jarvis-monitor"
 version = "1.0.1"
 edition = "2024"
 description = "Monitor de hardware local somente leitura"
+license = "MIT"
 authors = ["fagnersouza666"]
 default-run = "jarvis-monitor"
 

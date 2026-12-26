@@ -40,6 +40,14 @@ trap 'rm -rf -- "$temp_dir"' EXIT
 dpkg-deb --extract -- "$deb_file" "$temp_dir"
 install -Dm755 "$temp_dir/usr/bin/jarvis-monitor" "$app_dir/jarvis-monitor"
 install -Dm644 "$temp_dir/usr/share/icons/hicolor/128x128/apps/jarvis-monitor.png" "$icon_file"
+license_notice="$temp_dir/usr/share/doc/jarvis-monitor/copyright"
+if [[ -f "$license_notice" && ! -L "$license_notice" ]]; then
+  extraction_dir="$(realpath -e -- "$temp_dir")"
+  if resolved_notice="$(realpath -e -- "$license_notice")" &&
+      [[ "$resolved_notice" == "$extraction_dir/"* ]]; then
+    install -m644 -- "$resolved_notice" "$app_dir/LICENSE"
+  fi
+fi
 mkdir -p -- "$(dirname -- "$entry_file")" "$(dirname -- "$link_file")"
 ln -s -- "$app_dir/jarvis-monitor" "$link_file"
 cat > "$entry_file" <<DESKTOP

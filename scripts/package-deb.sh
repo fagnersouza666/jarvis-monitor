@@ -16,6 +16,12 @@ fi
 temp_dir="$(mktemp -d /tmp/jarvis-package.XXXXXXXX)"
 trap 'rm -rf -- "$temp_dir"' EXIT
 dpkg-deb -R "$source_deb" "$temp_dir/package"
+license_notice="$temp_dir/package/usr/share/doc/jarvis-monitor/copyright"
+if [[ ! -f "$license_notice" || -L "$license_notice" ]] ||
+    ! cmp -s -- "$project_dir/LICENSE" "$license_notice"; then
+  printf 'O aviso de licença do pacote deve reproduzir o arquivo LICENSE do projeto.\n' >&2
+  exit 1
+fi
 entry_dir="$temp_dir/package/usr/share/applications"
 mv -- "$entry_dir/JARVIS Monitor.desktop" "$entry_dir/local.jarvis.Monitor.desktop"
 sed -i '/^Terminal=false$/a DBusActivatable=false' "$entry_dir/local.jarvis.Monitor.desktop"

@@ -41,6 +41,10 @@ Quando um PR que altera `VERSION` é mesclado na `main`, o workflow de release t
 
 Siga o histórico com títulos curtos em português e verbo no presente, como `Adiciona teste para sensor ausente`. No PR, descreva a mudança, informe os testes executados e vincule a issue quando houver. Para mudanças visuais, inclua capturas sem nomes de processos, PIDs ou caminhos pessoais.
 
+## Licença
+
+Preserve o texto da [licença MIT](LICENSE) e o aviso de copyright com o endereço do repositório nas distribuições do material original. Consulte [THIRD_PARTY.md](THIRD_PARTY.md) para os termos de componentes de terceiros.
+
 ## Instruções para agentes
 
 <!-- codebase-memory-mcp:start -->
