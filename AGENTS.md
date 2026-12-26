@@ -29,6 +29,12 @@ Execute `npm run check:ui` para verificar os tipos e `npm run test:rust` para te
 
 Ao alterar a interface, confira os dois painéis, a navegação e a falha de IPC. Verifique se métricas ausentes aparecem como indisponíveis, sem virar zero.
 
+## Versionamento
+
+Antes de entregar uma mudança no aplicativo ou nas suas dependências, escolha o maior impacto do PR e execute uma vez `npm run version:bump -- <tipo>`. Use `patch` para correções e atualizações de bibliotecas (`1.0.0` → `1.0.1`), `minor` para novas funcionalidades (`1.0.0` → `1.1.0`) e `major` para mudanças grandes e perceptíveis (`1.0.0` → `2.0.0`). Inclua a atualização de versão no mesmo PR. Em revisões do mesmo PR, incremente novamente somente se a versão da base avançar ou se for preciso reclassificar a entrega. Nesses casos, reaplique o incremento a partir da versão da base.
+
+Use `VERSION` como referência. O comando de incremento sincroniza os manifests e lockfiles. Rode `npm run version:check` para verificar a consistência.
+
 ## Commits e pull requests
 
 Siga o histórico com títulos curtos em português e verbo no presente, como `Adiciona teste para sensor ausente`. No PR, descreva a mudança, informe os testes executados e vincule a issue quando houver. Para mudanças visuais, inclua capturas sem nomes de processos, PIDs ou caminhos pessoais.

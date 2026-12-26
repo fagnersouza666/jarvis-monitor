@@ -58,10 +58,11 @@ ficar antiga ou o IPC falhar, a janela identifica os valores como antigos.
 
 ### A partir de um `.deb` construído localmente
 
-Depois de [compilar o projeto](#compilar), o pacote fica em:
+Depois de [compilar o projeto](#compilar), o pacote fica em `release/`. A
+versão no nome do arquivo vem de `VERSION`.
 
 ```text
-release/jarvis-monitor_1.0.1_amd64.deb
+release/jarvis-monitor_<versão>_amd64.deb
 release/SHA256SUMS
 ```
 
@@ -78,17 +79,18 @@ bash scripts/install-user.sh
 ```
 
 O script extrai o mesmo `.deb`, instala o executável em
-`~/.local/lib/jarvis-monitor/1.0.1/`, cria `~/.local/bin/jarvis-monitor` e registra
+`~/.local/lib/jarvis-monitor/<versão>/`, cria `~/.local/bin/jarvis-monitor` e registra
 o atalho **JARVIS Monitor** no menu. Ele interrompe se um destino já existir,
 para preservar a instalação anterior. Não instala bibliotecas do sistema.
-Para atualizar da versão 1.0.0 instalada por usuário, siga a seção
-[Desinstalar](#desinstalar) usando `~/.local/lib/jarvis-monitor/1.0.0/`
-como diretório da versão anterior. Em seguida, execute o instalador da 1.0.1.
+Para atualizar uma instalação por usuário, siga a seção
+[Desinstalar](#desinstalar) com a versão atualmente instalada. Em seguida,
+execute o instalador da nova versão.
 
 **Pelo gerenciador de pacotes, para o sistema:**
 
 ```bash
-sudo apt install ./release/jarvis-monitor_1.0.1_amd64.deb
+versao="$(cat VERSION)"
+sudo apt install "./release/jarvis-monitor_${versao}_amd64.deb"
 ```
 
 Essa modalidade pede autenticação de administrador e resolve as dependências
@@ -116,7 +118,7 @@ Na modalidade de sistema, use `sudo apt remove jarvis-monitor`.
 Na modalidade por usuário, feche a janela e remova apenas os arquivos abaixo:
 
 ```text
-~/.local/lib/jarvis-monitor/1.0.1/
+~/.local/lib/jarvis-monitor/<versão>/
 ~/.local/bin/jarvis-monitor
 ~/.local/share/applications/local.jarvis.Monitor.desktop
 ~/.local/share/icons/hicolor/128x128/apps/local.jarvis.monitor.png
@@ -248,10 +250,27 @@ npm run build:ui
 ./target/release/jarvis-monitor
 ```
 
+## Versionamento
+
+Cada mudança no aplicativo ou nas suas dependências incrementa a versão uma vez por PR. Escolha o tipo pelo maior impacto da entrega.
+
+| Tipo | Quando usar | Exemplo |
+| --- | --- | --- |
+| `patch` | Correções ou atualizações de bibliotecas | `1.0.0` → `1.0.1` |
+| `minor` | Novas funcionalidades | `1.0.0` → `1.1.0` |
+| `major` | Mudanças grandes e perceptíveis | `1.0.0` → `2.0.0` |
+
+Execute `npm run version:bump -- patch` para uma correção. Para as demais
+mudanças, passe `minor` ou `major`. O comando calcula a próxima versão a
+partir de `VERSION` e sincroniza npm, Cargo e Tauri. O build verifica os
+arquivos sincronizados e usa essa versão no rodapé e no `.deb`.
+
 ## Testes e verificações
 
 ```bash
 npm run check:ui
+npm run test:version
+npm run version:check
 npm run build:ui
 cargo test --locked --manifest-path telemetry/Cargo.toml
 cargo test --locked --manifest-path src-tauri/Cargo.toml

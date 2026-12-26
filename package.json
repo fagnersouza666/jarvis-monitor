@@ -6,10 +6,13 @@
   "packageManager": "npm@12.2.3",
   "scripts": {
     "build:ui": "tsc && node build-ui.mjs",
-    "build": "npm run build:ui && tauri build --bundles deb -- --locked && bash scripts/package-deb.sh",
+    "build": "npm run version:check && npm run build:ui && tauri build --bundles deb -- --locked && bash scripts/package-deb.sh",
     "tauri": "tauri",
     "test:rust": "cargo test --locked --manifest-path telemetry/Cargo.toml",
-    "check:ui": "tsc --noEmit"
+    "check:ui": "tsc --noEmit",
+    "version:bump": "node scripts/version.mjs bump",
+    "version:check": "node scripts/version.mjs check",
+    "test:version": "node --test scripts/test-version.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

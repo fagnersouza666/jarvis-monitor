@@ -7,15 +7,16 @@ trap 'rm -rf -- "$test_dir"' EXIT
 fixture="$test_dir/fixture"
 target_dir="$test_dir/target"
 copy="$test_dir/projeto"
+version='2.3.4'
 media_dir='usr/lib/JARVIS Monitor/gstreamer-1.0'
 icon_path=usr/share/icons/hicolor/128x128/apps/jarvis-monitor.png
 mkdir -p -- "$fixture/DEBIAN" "$fixture/usr/bin" "$fixture/$media_dir" \
   "$fixture/usr/share/applications" "$fixture/$(dirname -- "$icon_path")" \
   "$target_dir/release/bundle/deb" "$copy/scripts"
 
-cat > "$fixture/DEBIAN/control" <<'CONTROL'
+cat > "$fixture/DEBIAN/control" <<CONTROL
 Package: jarvis-monitor
-Version: 1.0.1
+Version: $version
 Architecture: amd64
 Maintainer: Teste <teste@example.invalid>
 Installed-Size: 999
@@ -38,11 +39,13 @@ printf 'plugin de teste\n' > "$fixture/$media_dir/libgsttauriasset.so"
 printf 'arquivo a preservar\n' > "$fixture/usr/lib/JARVIS Monitor/aviso.txt"
 
 dpkg-deb --build --root-owner-group "$fixture" \
-  "$target_dir/release/bundle/deb/JARVIS Monitor_1.0.1_amd64.deb"
+  "$target_dir/release/bundle/deb/JARVIS Monitor_${version}_amd64.deb"
 cp -- "$project_dir/scripts/package-deb.sh" "$copy/scripts/"
+printf '%s\n' "$version" > "$copy/VERSION"
 CARGO_TARGET_DIR="$target_dir" bash "$copy/scripts/package-deb.sh"
 
-package_file="$copy/release/jarvis-monitor_1.0.1_amd64.deb"
+package_file="$copy/release/jarvis-monitor_${version}_amd64.deb"
+test "$(dpkg-deb -f "$package_file" Version)" = "$version"
 unpacked="$test_dir/pacote"
 dpkg-deb -R "$package_file" "$unpacked"
 if [[ -e "$unpacked/$media_dir" ]]; then

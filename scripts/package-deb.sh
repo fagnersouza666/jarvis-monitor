@@ -2,7 +2,17 @@
 # Ajusta o identificador do atalho e prepara o pacote para instalação.
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source_deb="${CARGO_TARGET_DIR:-$project_dir/target}/release/bundle/deb/JARVIS Monitor_1.0.1_amd64.deb"
+version="$(<"$project_dir/VERSION")"
+if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+  printf 'Versão inválida em VERSION. Use o formato X.Y.Z.\n' >&2
+  exit 1
+fi
+source_deb="${CARGO_TARGET_DIR:-$project_dir/target}/release/bundle/deb/JARVIS Monitor_${version}_amd64.deb"
+package_name="jarvis-monitor_${version}_amd64.deb"
+if [[ "$(dpkg-deb --field -- "$source_deb" Version)" != "$version" ]]; then
+  printf 'A versão do pacote gerado difere de VERSION (%s).\n' "$version" >&2
+  exit 1
+fi
 temp_dir="$(mktemp -d /tmp/jarvis-package.XXXXXXXX)"
 trap 'rm -rf -- "$temp_dir"' EXIT
 dpkg-deb -R "$source_deb" "$temp_dir/package"
@@ -24,8 +34,8 @@ desktop-file-validate "$entry_dir/local.jarvis.Monitor.desktop"
   find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums
 )
 mkdir -p "$project_dir/release"
-dpkg-deb --build --root-owner-group "$temp_dir/package" "$project_dir/release/jarvis-monitor_1.0.1_amd64.deb"
+dpkg-deb --build --root-owner-group "$temp_dir/package" "$project_dir/release/$package_name"
 (
   cd "$project_dir/release"
-  sha256sum jarvis-monitor_1.0.1_amd64.deb > SHA256SUMS
+  sha256sum "$package_name" > SHA256SUMS
 )
