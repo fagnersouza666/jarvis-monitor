@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-O JARVIS Monitor é um aplicativo Tauri para Ubuntu. Mantenha a coleta local, somente leitura e sem privilégios de administrador.
+O JARVIS Monitor é um aplicativo Tauri empacotado para Ubuntu 26.04 LTS amd64. Mantenha a coleta local, somente leitura e sem privilégios de administrador.
 
 ## Estrutura do projeto
 
@@ -11,11 +11,12 @@ O JARVIS Monitor é um aplicativo Tauri para Ubuntu. Mantenha a coleta local, so
 
 ## Desenvolvimento e compilação
 
-Consulte os pré-requisitos do Ubuntu no [README](README.md#requisitos). Execute os comandos na raiz.
+Consulte os pré-requisitos do Ubuntu no [README](README.md#requisitos). Use o Rust de `rust-toolchain.toml`, o Node de `.nvmrc` e a versão de npm declarada em `package.json`. Execute os comandos na raiz.
 
 - `npm ci --ignore-scripts` instala as dependências do arquivo de bloqueio.
 - `npm run build:ui` compila o TypeScript e copia o HTML e o CSS.
-- `bash scripts/build-release.sh` compila o aplicativo e gera o pacote `.deb` e sua soma de verificação em `release/`.
+- `bash scripts/build-release.sh` compila o aplicativo com o lockfile Cargo e gera o pacote `.deb` e sua soma de verificação em `release/`.
+- `bash scripts/test-package.sh` verifica a normalização e as somas de um `.deb` sintético.
 - `./target/release/jarvis-monitor` abre o executável compilado sem instalá-lo.
 
 ## Estilo de código

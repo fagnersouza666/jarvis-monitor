@@ -1,5 +1,5 @@
 //! Read-only Linux host telemetry. Process inspection uses only comm and statm.
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
 use std::fs;
@@ -73,9 +73,11 @@ impl Collector {
         cpu["model"] = json!(self.cpu_model);
         cpu["logical_cores"] = json!(self.logical_cores);
         cpu["physical_cores"] = json!(self.physical_cores);
-        cpu["frequency_mhz"] = json!(fs::read_to_string(self.proc_root.join("cpuinfo"))
-            .ok()
-            .and_then(|s| cpu_frequency(&s)));
+        cpu["frequency_mhz"] = json!(
+            fs::read_to_string(self.proc_root.join("cpuinfo"))
+                .ok()
+                .and_then(|s| cpu_frequency(&s))
+        );
         let (memory, swap) =
             memory_metrics(&fs::read_to_string(self.proc_root.join("meminfo")).unwrap_or_default());
         let (processes, names) = process_metrics(&self.proc_root, memory["total"].as_u64());
@@ -348,7 +350,7 @@ impl CommandSlot {
                     return Some(Self {
                         budget,
                         release_on_drop: true,
-                    })
+                    });
                 }
                 Err(actual) => used = actual,
             }
@@ -564,11 +566,7 @@ fn executable_present(name: &str) -> Option<bool> {
             Err(_) => uncertain = true,
         }
     }
-    if uncertain {
-        None
-    } else {
-        Some(false)
-    }
+    if uncertain { None } else { Some(false) }
 }
 fn resolve_service(
     spec: &Value,
@@ -789,17 +787,17 @@ fn disk_metrics(root: &Path) -> Value {
                     data.f_blocks.checked_mul(data.f_frsize),
                     data.f_bfree.checked_mul(data.f_frsize),
                     data.f_bavail.checked_mul(data.f_frsize),
-                ) {
-                    if let Some(used) = total.checked_sub(free) {
-                        item["total"] = json!(total);
-                        item["used"] = json!(used);
-                        item["free"] = json!(available);
-                        item["percent"] = json!(used
-                            .checked_add(available)
+                ) && let Some(used) = total.checked_sub(free)
+                {
+                    item["total"] = json!(total);
+                    item["used"] = json!(used);
+                    item["free"] = json!(available);
+                    item["percent"] = json!(
+                        used.checked_add(available)
                             .filter(|v| *v > 0)
-                            .map(|v| rounded(used as f64 / v as f64 * 100.0, 1)));
-                        item["reason"] = Value::Null;
-                    }
+                            .map(|v| rounded(used as f64 / v as f64 * 100.0, 1))
+                    );
+                    item["reason"] = Value::Null;
                 }
             }
         }

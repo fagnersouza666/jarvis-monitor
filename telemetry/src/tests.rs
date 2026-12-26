@@ -56,7 +56,9 @@ fn service() -> Value {
 
 #[test]
 fn systemd_alias_names_are_resolved_even_after_nonzero_batch_exit() {
-    let entries=parse_units("Id=hermes-gateway.service\nNames=hermes-gateway.service hermes.service\nLoadState=loaded\nActiveState=active\nSubState=running\n");
+    let entries = parse_units(
+        "Id=hermes-gateway.service\nNames=hermes-gateway.service hermes.service\nLoadState=loaded\nActiveState=active\nSubState=running\n",
+    );
     let result = resolve_service(
         &service(),
         &[Some(entries), None],
@@ -130,10 +132,12 @@ fn services_distinguish_stopped_failed_absent_unknown_and_exact_process_evidence
         Some(false),
     );
     assert_eq!(process["state"], "active");
-    assert!(process["source"]
-        .as_str()
-        .unwrap()
-        .contains("não verifica saúde"));
+    assert!(
+        process["source"]
+            .as_str()
+            .unwrap()
+            .contains("não verifica saúde")
+    );
 }
 
 struct Fixture(std::path::PathBuf);
@@ -272,11 +276,16 @@ fn diagnostic_thresholds_and_coverage_are_explicit() {
     let result = diagnostics(&data);
     assert_eq!(result["alerts"].as_array().unwrap().len(), 3);
     assert!(result["limitations"].as_array().unwrap().is_empty());
-    assert!(result["rules"]
-        .as_str()
-        .unwrap()
-        .contains("Não testa integridade"));
+    assert!(
+        result["rules"]
+            .as_str()
+            .unwrap()
+            .contains("Não testa integridade")
+    );
 }
+
+// Allow the scheduler to run child processes and reapers during parallel builds.
+const SUBPROCESS_TEST_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[test]
 fn subprocess_deadline_and_output_limit_are_enforced_on_owned_children() {
@@ -285,7 +294,7 @@ fn subprocess_deadline_and_output_limit_are_enforced_on_owned_children() {
         run_command_with_budget(path, args, timeout, None, &BUDGET)
     };
     let await_reaper = || {
-        let deadline = Instant::now() + Duration::from_millis(500);
+        let deadline = Instant::now() + SUBPROCESS_TEST_TIMEOUT;
         while BUDGET.load(Ordering::Acquire) > 0 && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(1));
         }
@@ -296,15 +305,26 @@ fn subprocess_deadline_and_output_limit_are_enforced_on_owned_children() {
         );
     };
     let start = Instant::now();
-    assert!(run("/usr/bin/sleep", &["0.3".into()], Duration::from_millis(30)).is_none());
-    assert!(start.elapsed() < Duration::from_millis(250));
+    assert!(run("/usr/bin/sleep", &["15".into()], Duration::from_millis(30)).is_none());
+    assert!(start.elapsed() < SUBPROCESS_TEST_TIMEOUT);
     await_reaper();
-    assert!(run("/usr/bin/yes", &[], Duration::from_millis(500)).is_none());
+
+    let read_bytes = |count: usize| {
+        run(
+            "/usr/bin/head",
+            &["-c".into(), count.to_string(), "/dev/zero".into()],
+            SUBPROCESS_TEST_TIMEOUT,
+        )
+    };
+    let (output, success) = read_bytes(MAX_OUTPUT).expect("output at the exact limit");
+    assert!(success);
+    assert_eq!(output.len(), MAX_OUTPUT);
+    assert!(read_bytes(MAX_OUTPUT + 1).is_none());
     await_reaper();
     let output = run(
         "/usr/bin/printf",
         &["hello".into()],
-        Duration::from_millis(500),
+        SUBPROCESS_TEST_TIMEOUT,
     )
     .unwrap();
     assert_eq!(output, ("hello".into(), true));
@@ -317,20 +337,22 @@ fn subprocess_budget_refuses_commands_until_a_slot_is_released() {
     let first = CommandSlot::acquire(&BUDGET).expect("first slot");
     let second = CommandSlot::acquire(&BUDGET).expect("second slot");
     assert!(CommandSlot::acquire(&BUDGET).is_none());
-    assert!(run_command_with_budget(
-        "/usr/bin/printf",
-        &["hello".into()],
-        Duration::from_millis(500),
-        None,
-        &BUDGET
-    )
-    .is_none());
+    assert!(
+        run_command_with_budget(
+            "/usr/bin/printf",
+            &["hello".into()],
+            SUBPROCESS_TEST_TIMEOUT,
+            None,
+            &BUDGET
+        )
+        .is_none()
+    );
     drop(first);
     assert_eq!(
         run_command_with_budget(
             "/usr/bin/printf",
             &["hello".into()],
-            Duration::from_millis(500),
+            SUBPROCESS_TEST_TIMEOUT,
             None,
             &BUDGET
         ),

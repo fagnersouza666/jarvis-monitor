@@ -21,12 +21,12 @@ As licenças abaixo foram conferidas nos manifests das versões resolvidas:
 
 | Componente | Versão conferida | Origem | Licença declarada |
 | --- | --- | --- | --- |
-| `tauri` | 2.12.4 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
-| `tauri-build` | 2.7.3 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
-| `serde_json` | 1.0.154 no app; 1.0.149 no lockfile isolado do coletor | [serde-rs/json](https://github.com/serde-rs/json) | MIT OR Apache-2.0 |
-| `libc` | 0.2.191 no app; 0.2.183 no lockfile isolado do coletor | [rust-lang/libc](https://github.com/rust-lang/libc) | MIT OR Apache-2.0 |
-| `@tauri-apps/cli` | 2.12.3 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
-| TypeScript | 5.9.3 | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 |
+| `tauri` | 2.13.1 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
+| `tauri-build` | 2.8.1 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
+| `serde_json` | 1.0.157 nos dois lockfiles Cargo | [serde-rs/json](https://github.com/serde-rs/json) | MIT OR Apache-2.0 |
+| `libc` | 0.2.192 nos dois lockfiles Cargo | [rust-lang/libc](https://github.com/rust-lang/libc) | MIT OR Apache-2.0 |
+| `@tauri-apps/cli` | 2.13.1 | [tauri-apps/tauri](https://github.com/tauri-apps/tauri) | Apache-2.0 OR MIT |
+| TypeScript | 7.1.2 | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 |
 
 Os lockfiles preservam as versões e checksums. Consulte o
 [inventário das dependências Rust](docs/dependency-licenses.md) e os manifests
@@ -39,8 +39,12 @@ O aplicativo Linux utiliza GTK3/WebKitGTK e bibliotecas transitivas fornecidas
 pelo sistema. `systemctl` e `nvidia-smi` são chamados como ferramentas externas
 quando disponíveis; seus binários e drivers não são distribuídos pelo projeto.
 Rust/Cargo, Node/npm e Pillow são ferramentas de construção, não código copiado
-para a árvore. As licenças desses componentes continuam sendo as dos respectivos
-fornecedores e pacotes da distribuição.
+para a árvore. O CLI do Tauri incorpora o plugin
+[`tauri-gstreamer-plugin`](https://github.com/tauri-apps/tauri-gstreamer-plugin)
+(MIT OR Apache-2.0). A etapa de normalização exclui esse plugin do `.deb` final,
+pois o aplicativo não usa o protocolo `asset://` para mídia. As licenças desses
+componentes continuam sendo as dos respectivos fornecedores e pacotes da
+distribuição.
 
 Esta publicação contém código-fonte e manifests, sem dependências vendorizadas,
 cabeçalhos do sistema, drivers, executáveis ou instaladores. Antes de distribuir

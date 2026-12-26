@@ -1,7 +1,7 @@
 [package]
 name = "jarvis-telemetry"
-version = "1.0.0"
-edition = "2021"
+version = "1.0.1"
+edition = "2024"
 description = "Read-only Linux telemetry for Jarvis Monitor"
 
 [dependencies]
