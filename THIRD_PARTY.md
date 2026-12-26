@@ -1,7 +1,8 @@
 # Origem e licenças de terceiros
 
-Este documento identifica dependências e recursos. Ele **não escolhe uma
-licença para o código próprio** do JARVIS Monitor, nem altera licenças de terceiros.
+Este documento identifica a origem dos recursos e as licenças das dependências.
+O material original do JARVIS Monitor está sob a [licença MIT](LICENSE). Cada
+componente de terceiros tem sua própria licença.
 
 ## Código e recursos do repositório
 
@@ -46,8 +47,7 @@ pois o aplicativo não usa o protocolo `asset://` para mídia. As licenças dess
 componentes continuam sendo as dos respectivos fornecedores e pacotes da
 distribuição.
 
-Esta publicação contém código-fonte e manifests, sem dependências vendorizadas,
-cabeçalhos do sistema, drivers, executáveis ou instaladores. Antes de distribuir
-binários ou incorporar dependências ao próprio pacote, confira os textos de
-licença, avisos e obrigações aplicáveis às versões efetivamente incluídas. Não
-aplique uma eventual licença futura do projeto às dependências de terceiros.
+A árvore do repositório contém código-fonte e manifests. Os binários e
+instaladores são distribuídos separadamente. Antes de distribuir binários ou
+incorporar dependências ao pacote, confira os textos de licença, avisos e
+obrigações das versões efetivamente incluídas.

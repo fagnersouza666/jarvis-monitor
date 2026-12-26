@@ -336,8 +336,13 @@ O ícone distribuído nesta árvore foi construído com formas geométricas pró
 sem fonte ou imagem externa incorporada. Não são publicadas imagens de referência
 de terceiros, capturas reais da máquina ou um protótipo anterior em Python.
 
-**A licença do código próprio ainda não foi definida pelo titular.** Este
-repositório não acrescenta uma licença permissiva ao projeto. As dependências
-continuam sob suas licenças originais; consulte [THIRD_PARTY.md](THIRD_PARTY.md)
-para a origem e o inventário. A disponibilidade pública do repositório não deve
-ser apresentada como uma escolha de licença open source que ainda não foi feita.
+O código e os recursos originais do JARVIS Monitor são distribuídos sob a
+[licença MIT](LICENSE). Ela permite usar, modificar, redistribuir e vender o
+software. Ao distribuir cópias ou partes substanciais, preserve o aviso de
+copyright e o texto da licença, com o crédito a Fagner Sá de Souza e ao
+repositório original. Consulte [THIRD_PARTY.md](THIRD_PARTY.md) para a origem e as
+licenças próprias das dependências.
+
+Os pacotes gerados desta árvore incluem o aviso em
+`/usr/share/doc/jarvis-monitor/copyright`. A instalação por usuário copia o
+aviso para `~/.local/lib/jarvis-monitor/<versão>/LICENSE` quando presente no pacote.

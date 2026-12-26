@@ -3,6 +3,7 @@
   "version": "1.0.1",
   "private": true,
   "description": "Monitor local somente leitura para Ubuntu",
+  "license": "MIT",
   "packageManager": "npm@12.2.3",
   "scripts": {
     "build:ui": "tsc && node build-ui.mjs",
