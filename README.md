@@ -56,6 +56,12 @@ ficar antiga ou o IPC falhar, a janela identifica os valores como antigos.
 
 ## Instalação
 
+O `.deb` para Ubuntu 26.04 LTS amd64 e o `SHA256SUMS` estão na página de
+[releases do JARVIS Monitor](https://github.com/fagnersouza666/jarvis-monitor/releases).
+Baixe os dois arquivos para a mesma pasta e execute `sha256sum -c SHA256SUMS`
+antes de instalar. Para instalar via apt a partir dessa pasta, use
+`sudo apt install ./jarvis-monitor_<versão>_amd64.deb` com a versão baixada.
+
 ### A partir de um `.deb` construído localmente
 
 Depois de [compilar o projeto](#compilar), o pacote fica em `release/`. A
@@ -264,6 +270,18 @@ Execute `npm run version:bump -- patch` para uma correção. Para as demais
 mudanças, passe `minor` ou `major`. O comando calcula a próxima versão a
 partir de `VERSION` e sincroniza npm, Cargo e Tauri. O build verifica os
 arquivos sincronizados e usa essa versão no rodapé e no `.deb`.
+
+### Publicação de releases
+
+Após o merge de um PR que altera `VERSION` na `main`, o GitHub Actions roda os
+testes e gera o `.deb` em Ubuntu 26.04 LTS amd64. Depois de verificar o pacote,
+publica uma release com a tag `v<versão>` apontando para o commit compilado. A
+release inclui o `.deb` e o `SHA256SUMS`. Acompanhe o resultado no
+[GitHub Actions](https://github.com/fagnersouza666/jarvis-monitor/actions).
+
+Se a publicação falhar, use **Re-run failed jobs** na execução correspondente
+para reutilizar o mesmo pacote. Uma release já publicada é preservada em uma
+nova tentativa.
 
 ## Testes e verificações
 
