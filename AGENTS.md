@@ -35,6 +35,8 @@ Antes de entregar uma mudança no aplicativo ou nas suas dependências, escolha 
 
 Use `VERSION` como referência. O comando de incremento sincroniza os manifests e lockfiles. Rode `npm run version:check` para verificar a consistência.
 
+Quando um PR que altera `VERSION` é mesclado na `main`, o workflow de release testa, compila e publica o `.deb` e o `SHA256SUMS` do commit correspondente. Acompanhe a execução no GitHub Actions. Em caso de falha na publicação, reexecute apenas o job que falhou para reutilizar o pacote verificado.
+
 ## Commits e pull requests
 
 Siga o histórico com títulos curtos em português e verbo no presente, como `Adiciona teste para sensor ausente`. No PR, descreva a mudança, informe os testes executados e vincule a issue quando houver. Para mudanças visuais, inclua capturas sem nomes de processos, PIDs ou caminhos pessoais.
